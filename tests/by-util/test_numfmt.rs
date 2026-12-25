@@ -1441,6 +1441,24 @@ fn test_whitespace_mode_parses_custom_unit_separator_inputs() {
         .stdout_only("4096\n");
 }
 
+#[rstest]
+#[case::no_separator(&["--from=iec", "--unit-separator= "], "1K\n", "1.1 k\n")]
+#[case::no_separator_with_i(&["--from=iec-i", "--unit-separator= "], "1Ki\n", "1.1 k\n")]
+#[case::no_separator_multi_char(&["--from=iec", "--unit-separator=::"], "1K\n", "1.1::k\n")]
+#[case::blank(&["--from=iec", "-d,", "--unit-separator=_"], "1 K\n", "1.1_k\n")]
+fn test_unit_separator_is_optional_on_input(
+    #[case] args: &[&str],
+    #[case] input: &str,
+    #[case] expected: &str,
+) {
+    new_ucmd!()
+        .arg("--to=si")
+        .args(args)
+        .pipe_in(input)
+        .succeeds()
+        .stdout_only(expected);
+}
+
 #[test]
 fn test_empty_delimiter_whitespace_rejection() {
     new_ucmd!()

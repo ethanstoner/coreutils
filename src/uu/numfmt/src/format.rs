@@ -310,14 +310,10 @@ fn parse_suffix(
     let number_part = &trimmed[..trimmed.len() - suffix_len];
 
     if suffix.is_some() {
-        let separator_len = if explicit_unit_separator {
-            if number_part.ends_with(unit_separator) {
-                unit_separator.len()
-            } else if unit_separator.is_empty() {
-                0
-            } else {
-                return Err(translate!("numfmt-error-invalid-suffix", "input" => s.quote()));
-            }
+        // The separator is optional on input: the unit may also follow the
+        // number directly, or after a single blank.
+        let separator_len = if explicit_unit_separator && number_part.ends_with(unit_separator) {
+            unit_separator.len()
         } else {
             let number_trimmed = number_part.trim_end_matches(is_blank);
             let whitespace = number_part.len() - number_trimmed.len();
