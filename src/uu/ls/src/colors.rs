@@ -435,20 +435,24 @@ impl<'a> StyleManager<'a> {
             }
         }
 
-        if self.has_indicator_style(Indicator::RegularFile) {
-            Some(Indicator::RegularFile)
-        } else {
-            None
-        }
+        self.indicator_for_regular_file(path)
     }
 
     #[cfg(not(unix))]
-    fn indicator_for_file(&self, _path: &PathData) -> Option<Indicator> {
-        if self.has_indicator_style(Indicator::RegularFile) {
-            Some(Indicator::RegularFile)
-        } else {
-            None
-        }
+    fn indicator_for_file(&self, path: &PathData) -> Option<Indicator> {
+        self.indicator_for_regular_file(path)
+    }
+
+    /// `fi=` only applies to names that no pattern such as `*.tar=` matches.
+    /// Those that match are left to `LsColors`.
+    fn indicator_for_regular_file(&self, path: &PathData) -> Option<Indicator> {
+        let matches_pattern = || {
+            path.display_name()
+                .to_str()
+                .is_some_and(|name| self.colors.style_for_str(name).is_some())
+        };
+        (self.has_indicator_style(Indicator::RegularFile) && !matches_pattern())
+            .then_some(Indicator::RegularFile)
     }
 
     #[cfg(unix)]

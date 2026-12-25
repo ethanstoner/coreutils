@@ -7613,6 +7613,24 @@ fn test_ls_color_norm() {
         .stdout_contains(expected);
 }
 
+#[test]
+fn test_ls_color_pattern_wins_over_regular_file() {
+    let scene = TestScenario::new(util_name!());
+    let at = &scene.fixtures;
+    at.touch("README");
+    at.touch("a.c");
+    at.touch("other");
+    let expected = "\x1b[0m\x1b[01;33mREADME\x1b[0m\n\x1b[32ma.c\x1b[0m\n\x1b[37mother\x1b[0m\n";
+    for ls_colors in ["fi=37:*.c=32:*README=01;33", "*.c=32:*README=01;33:fi=37"] {
+        scene
+            .ucmd()
+            .env("LS_COLORS", ls_colors)
+            .args(&["-1", "--color=always"])
+            .succeeds()
+            .stdout_only(expected);
+    }
+}
+
 // A style that renders to an empty ANSI sequence, such as the default
 // foreground color, used to make `ls --color` panic while stripping the
 // trailing reset from the style code.
